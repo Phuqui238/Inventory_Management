@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ════════════════════════════════════════════
+   DARK MODE  [data-theme="dark"]
+════════════════════════════════════════════ */
+[data-theme="dark"] body,
+[data-theme="dark"] #root {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .bg-\[\#F4F7FE\] { background-color: #0f172a !important; }
+[data-theme="dark"] .min-h-screen    { background-color: #0f172a !important; }
+
+[data-theme="dark"] .bg-white        { background-color: #1e293b !important; }
+[data-theme="dark"] .bg-slate-50     { background-color: #263548 !important; }
+[data-theme="dark"] .bg-slate-50\/50 { background-color: #1e293b !important; }
+
+[data-theme="dark"] .text-slate-900  { color: #f1f5f9 !important; }
+[data-theme="dark"] .text-slate-800  { color: #f1f5f9 !important; }
+[data-theme="dark"] .text-slate-700  { color: #e2e8f0 !important; }
+[data-theme="dark"] .text-slate-600  { color: #cbd5e1 !important; }
+[data-theme="dark"] .text-slate-500  { color: #94a3b8 !important; }
+[data-theme="dark"] .text-slate-400  { color: #64748b !important; }
+
+[data-theme="dark"] .border-slate-50  { border-color: #1e293b !important; }
+[data-theme="dark"] .border-slate-100 { border-color: #334155 !important; }
+[data-theme="dark"] .border-slate-200 { border-color: #334155 !important; }
+[data-theme="dark"] .border-slate-300 { border-color: #475569 !important; }
+[data-theme="dark"] .divide-slate-50 > * + * { border-color: #334155 !important; }
+
+[data-theme="dark"] .hover\:bg-slate-50:hover   { background-color: #263548 !important; }
+[data-theme="dark"] .hover\:bg-slate-100:hover  { background-color: #2d3f55 !important; }
+[data-theme="dark"] .hover\:bg-slate-200:hover  { background-color: #334155 !important; }
+
+/* Inputs & selects */
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+[data-theme="dark"] input::placeholder { color: #475569 !important; }
+
+/* Sidebar */
+[data-theme="dark"] aside.w-64  { background-color: #1e293b; }
+
+/* Table rows */
+[data-theme="dark"] .hover\:bg-blue-50\/30:hover { background-color: rgba(30,86,160,0.15) !important; }
+
+/* Modal overlays remain dark */
+[data-theme="dark"] .bg-white.rounded-xl,
+[data-theme="dark"] .bg-white.rounded-2xl { background-color: #1e293b !important; }
+
+/* Scrollbar */
+[data-theme="dark"] ::-webkit-scrollbar-track { background: #1e293b; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+/* ════════════════════════════════════════════
+   DENSITY
+════════════════════════════════════════════ */
+
+/* Compact – thu nhỏ padding ~40% */
+[data-density="compact"] .px-8 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+[data-density="compact"] .py-6 { padding-top: 0.75rem  !important; padding-bottom: 0.75rem !important; }
+[data-density="compact"] .p-6  { padding: 0.875rem !important; }
+[data-density="compact"] .p-5  { padding: 0.75rem !important; }
+[data-density="compact"] .px-6 { padding-left: 1rem    !important; padding-right: 1rem    !important; }
+[data-density="compact"] .py-4 { padding-top: 0.5rem   !important; padding-bottom: 0.5rem  !important; }
+[data-density="compact"] .px-5 { padding-left: 0.875rem !important; padding-right: 0.875rem !important; }
+[data-density="compact"] .py-3 { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+[data-density="compact"] .gap-6 { gap: 0.75rem !important; }
+[data-density="compact"] .gap-4 { gap: 0.5rem  !important; }
+[data-density="compact"] .gap-3 { gap: 0.375rem !important; }
+[data-density="compact"] .mb-8  { margin-bottom: 1rem !important; }
+[data-density="compact"] .mb-6  { margin-bottom: 0.75rem !important; }
+[data-density="compact"] .text-2xl { font-size: 1.125rem !important; }
+[data-density="compact"] .text-xl  { font-size: 1rem    !important; }
+
+/* Comfortable – mở rộng padding ~50% */
+[data-density="comfortable"] .px-8 { padding-left: 3rem   !important; padding-right: 3rem   !important; }
+[data-density="comfortable"] .py-6 { padding-top: 2rem    !important; padding-bottom: 2rem   !important; }
+[data-density="comfortable"] .p-6  { padding: 2rem !important; }
+[data-density="comfortable"] .p-5  { padding: 1.75rem !important; }
+[data-density="comfortable"] .px-6 { padding-left: 2rem   !important; padding-right: 2rem   !important; }
+[data-density="comfortable"] .py-4 { padding-top: 1.25rem !important; padding-bottom: 1.25rem !important; }
+[data-density="comfortable"] .px-5 { padding-left: 1.75rem !important; padding-right: 1.75rem !important; }
+[data-density="comfortable"] .py-3 { padding-top: 1rem    !important; padding-bottom: 1rem    !important; }
+[data-density="comfortable"] .gap-6 { gap: 2rem   !important; }
+[data-density="comfortable"] .gap-4 { gap: 1.5rem !important; }
+[data-density="comfortable"] .gap-3 { gap: 1rem   !important; }
+[data-density="comfortable"] .mb-8  { margin-bottom: 3rem !important; }
+[data-density="comfortable"] .mb-6  { margin-bottom: 2rem !important; }
+
+/* ════════════════════════════════════════════
+   DISABLE ANIMATIONS  [data-no-animations]
+════════════════════════════════════════════ */
+[data-no-animations] *,
+[data-no-animations] *::before,
+[data-no-animations] *::after {
+  animation-duration:        1ms !important;
+  animation-iteration-count: 1   !important;
+  transition-duration:       1ms !important;
+  scroll-behavior:           auto !important;
+}
