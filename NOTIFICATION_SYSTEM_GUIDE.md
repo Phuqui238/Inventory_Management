@@ -97,7 +97,7 @@ PATCH /api/notifications/123/read
 ```
 
 ### Xóa thông báo
-```
+```s
 DELETE /api/notifications/123
 ```
 
