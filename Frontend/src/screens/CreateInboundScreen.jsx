@@ -185,7 +185,7 @@ export default function CreateInboundScreen() {
   });
 
   const [items, setItems] = useState([
-    { _key: Date.now(), product: null, qty: 1 },
+    { _key: Date.now(), product: null, qty: 1, price: 0 },
   ]);
 
   useEffect(() => {
@@ -198,12 +198,16 @@ export default function CreateInboundScreen() {
     return () => clearTimeout(toastTimer.current);
   }, [warehouseId]);
 
-  const addRow = () => setItems(prev => [...prev, { _key: Date.now(), product: null, qty: 1 }]);
+  const addRow = () => setItems(prev => [...prev, { _key: Date.now(), product: null, qty: 1, price: 0 }]);
   const removeRow = key => setItems(prev => prev.filter(i => i._key !== key));
   const updateRow = (key, field, value) =>
     setItems(prev => prev.map(i => i._key === key ? { ...i, [field]: value } : i));
 
-  const grandTotal = items.reduce((s, i) => s + (i.product?.price || 0) * (Number(i.qty) || 0), 0);
+  /* Khi chọn sản phẩm: tự điền đơn giá = giá hiện tại của sản phẩm (vẫn cho sửa) */
+  const selectProduct = (key, p) =>
+    setItems(prev => prev.map(i => i._key === key ? { ...i, product: p, price: p?.price ?? 0 } : i));
+
+  const grandTotal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
 
   const handleSave = async () => {
     const validItems = items.filter(i => i.product && Number(i.qty) > 0);
@@ -227,6 +231,7 @@ export default function CreateInboundScreen() {
         items: validItems.map(i => ({
           product_id: i.product.id,
           quantity: Number(i.qty),
+          unit_price: Number(i.price) || 0,
         })),
       });
       showToast(`Tạo phiếu nhập ${info.ref} thành công!`);
@@ -328,7 +333,7 @@ export default function CreateInboundScreen() {
                   <ProductPicker
                     products={products}
                     value={item.product}
-                    onSelect={p => updateRow(item._key, "product", p)}
+                    onSelect={p => selectProduct(item._key, p)}
                     showStock
                   />
                 </td>
@@ -339,11 +344,20 @@ export default function CreateInboundScreen() {
                     className="w-20 mx-auto block border border-slate-200 rounded-lg text-center py-1.5 font-bold text-sm outline-none focus:border-[#1E56A0] focus:ring-2 focus:ring-blue-100"
                   />
                 </td>
-                <td className="py-3 text-right font-semibold text-slate-600">
-                  {(item.product?.price || 0).toLocaleString()} ₫
+                <td className="py-3 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <input
+                      type="number" min={0} step={1000}
+                      value={item.price}
+                      disabled={!item.product}
+                      onChange={e => updateRow(item._key, "price", e.target.value)}
+                      className="w-28 border border-slate-200 rounded-lg text-right py-1.5 px-2 font-semibold text-sm outline-none focus:border-[#1E56A0] focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-300"
+                    />
+                    <span className="text-slate-400 text-xs">₫</span>
+                  </div>
                 </td>
                 <td className="py-3 text-right font-bold text-slate-800">
-                  {((item.product?.price || 0) * (Number(item.qty) || 0)).toLocaleString()} ₫
+                  {((Number(item.price) || 0) * (Number(item.qty) || 0)).toLocaleString()} ₫
                 </td>
                 <td className="px-6 py-3">
                   <button type="button" onClick={() => removeRow(item._key)}

@@ -162,11 +162,15 @@ const TopHeader = () => {
   const userId = user?.id || 3;
 
   useEffect(() => {
-    if (userId) {
-      fetchUnreadCount();
-      const interval = setInterval(fetchUnreadCount, 30000);
-      return () => clearInterval(interval);
-    }
+    if (!userId) return;
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 30000);
+    // Refresh ngay khi có thông báo mới từ bất kỳ action nào
+    window.addEventListener('notifications:new', fetchUnreadCount);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('notifications:new', fetchUnreadCount);
+    };
   }, [userId]);
 
   const fetchUnreadCount = async () => {

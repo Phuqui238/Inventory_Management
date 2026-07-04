@@ -1,6 +1,188 @@
 import React, { useState, useEffect } from 'react';
 import { useWarehouse } from '../contexts/WarehouseContext';
 
+const API = 'http://localhost:5000/api';
+
+/* ─── FlowChart ──────────────────────────────────────────── */
+const FlowChart = ({ data, period, onPeriodChange, loading }) => {
+  const maxVal = Math.max(...data.flatMap(d => [d.in_qty, d.out_qty]), 1);
+
+  const fmtY = (v) => {
+    if (v === 0) return '0';
+    if (v >= 1000) return `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`;
+    return `${v}`;
+  };
+
+  const getXLabel = (dateStr, idx) => {
+    if (period === 7) {
+      return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(dateStr).getDay()];
+    }
+    if (idx % 5 === 0 || idx === data.length - 1) {
+      const d = new Date(dateStr);
+      return `${d.getDate()}/${d.getMonth() + 1}`;
+    }
+    return '';
+  };
+
+  const ySteps = [1, 0.75, 0.5, 0.25, 0];
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-5">
+        <div>
+          <h4 className="font-bold text-slate-900 text-lg leading-tight">Lưu lượng Nhập / Xuất</h4>
+          <p className="text-xs text-slate-500 mt-0.5">Hoạt động kho trong {period} ngày qua</p>
+        </div>
+        <div className="flex items-center gap-4 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-sm bg-emerald-400" />
+              <span className="text-xs text-slate-500 font-medium">Nhập kho</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-sm bg-rose-400" />
+              <span className="text-xs text-slate-500 font-medium">Xuất kho</span>
+            </div>
+          </div>
+          <select
+            value={period}
+            onChange={e => onPeriodChange(Number(e.target.value))}
+            className="text-xs bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#1E56A0] cursor-pointer"
+          >
+            <option value={7}>7 ngày</option>
+            <option value={30}>30 ngày</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Chart body */}
+      {loading ? (
+        <div className="flex-1 flex items-center justify-center bg-slate-50 rounded-xl min-h-[200px]">
+          <div className="flex items-center gap-2 text-slate-400 text-sm">
+            <div className="w-4 h-4 border-2 border-slate-300 border-t-[#1E56A0] rounded-full animate-spin" />
+            Đang tải biểu đồ...
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-1 min-h-[200px]">
+          {/* Y-axis labels */}
+          <div className="flex flex-col justify-between pr-2 flex-shrink-0 text-right" style={{ width: 36, paddingBottom: 20 }}>
+            {ySteps.map((frac, i) => (
+              <span key={i} className="text-[9px] text-slate-400 leading-none block">
+                {fmtY(Math.round(maxVal * frac))}
+              </span>
+            ))}
+          </div>
+
+          {/* Chart area */}
+          <div className="flex-1 relative">
+            {/* Grid lines */}
+            <div
+              className="absolute inset-x-0 flex flex-col justify-between pointer-events-none"
+              style={{ top: 0, bottom: 20 }}
+            >
+              {ySteps.map((_, i) => (
+                <div
+                  key={i}
+                  className={`w-full ${i === 0 || i === ySteps.length - 1 ? 'border-t border-slate-200' : 'border-t border-dashed border-slate-100'}`}
+                />
+              ))}
+            </div>
+
+            {/* Bars */}
+            <div
+              className="absolute inset-x-0 flex items-end gap-0.5"
+              style={{ top: 0, bottom: 20 }}
+            >
+              {data.map((item, idx) => {
+                const inH  = maxVal ? `${(item.in_qty  / maxVal) * 100}%` : '0%';
+                const outH = maxVal ? `${(item.out_qty / maxVal) * 100}%` : '0%';
+                const dateLabel = new Date(item.date).toLocaleDateString('vi-VN', {
+                  weekday: 'short', day: '2-digit', month: '2-digit',
+                });
+                return (
+                  <div
+                    key={item.date}
+                    className="flex-1 flex items-end gap-px h-full relative group"
+                  >
+                    {/* IN bar */}
+                    <div
+                      className="flex-1 bg-emerald-400 hover:bg-emerald-500 rounded-t-sm transition-colors duration-150"
+                      style={{ height: inH, minHeight: item.in_qty > 0 ? 2 : 0 }}
+                    />
+                    {/* OUT bar */}
+                    <div
+                      className="flex-1 bg-rose-400 hover:bg-rose-500 rounded-t-sm transition-colors duration-150"
+                      style={{ height: outH, minHeight: item.out_qty > 0 ? 2 : 0 }}
+                    />
+
+                    {/* Tooltip */}
+                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] rounded-xl px-3 py-2.5 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none z-30 shadow-2xl">
+                      <p className="font-semibold text-slate-300 text-center mb-1.5 capitalize">{dateLabel}</p>
+                      <div className="flex items-center gap-2 text-emerald-300">
+                        <span className="w-2 h-2 rounded-sm bg-emerald-400 flex-shrink-0" />
+                        <span>Nhập: <strong>{item.in_qty.toLocaleString('vi-VN')}</strong></span>
+                      </div>
+                      <div className="flex items-center gap-2 text-rose-300 mt-1">
+                        <span className="w-2 h-2 rounded-sm bg-rose-400 flex-shrink-0" />
+                        <span>Xuất: <strong>{item.out_qty.toLocaleString('vi-VN')}</strong></span>
+                      </div>
+                      {/* Arrow */}
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* X-axis labels */}
+            <div
+              className="absolute inset-x-0 flex gap-0.5"
+              style={{ bottom: 0, height: 20 }}
+            >
+              {data.map((item, idx) => (
+                <div key={item.date} className="flex-1 flex items-end justify-center pb-0.5">
+                  <span className="text-[9px] text-slate-400 leading-none">{getXLabel(item.date, idx)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Summary row */}
+      {!loading && data.length > 0 && (
+        <div className="flex gap-4 mt-4 pt-3 border-t border-slate-50">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            <span className="text-xs text-slate-500">
+              Tổng nhập:{' '}
+              <strong className="text-emerald-600">
+                +{data.reduce((s, d) => s + d.in_qty, 0).toLocaleString('vi-VN')}
+              </strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+            <span className="text-xs text-slate-500">
+              Tổng xuất:{' '}
+              <strong className="text-rose-600">
+                -{data.reduce((s, d) => s + d.out_qty, 0).toLocaleString('vi-VN')}
+              </strong>
+            </span>
+          </div>
+          <div className="ml-auto flex items-center gap-1.5 text-xs text-slate-400">
+            <span className="material-symbols-outlined text-[13px]">update</span>
+            Cập nhật thực tế từ DB
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ─── DashboardScreen ────────────────────────────────────── */
 const DashboardScreen = () => {
   const { currentWarehouse } = useWarehouse();
   const warehouseId = currentWarehouse?.db_id;
@@ -10,23 +192,27 @@ const DashboardScreen = () => {
     lowStockCount: 0, expiringCount: 0,
     inboundTotal: 0, outboundTotal: 0,
   });
-  const [products, setProducts] = useState([]);
+  const [products, setProducts]         = useState([]);
   const [expiringItems, setExpiringItems] = useState([]);
-  const [activities, setActivities] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [activities, setActivities]     = useState([]);
+  const [isLoading, setIsLoading]       = useState(true);
+  const [error, setError]               = useState(null);
 
+  const [chartData, setChartData]       = useState([]);
+  const [chartPeriod, setChartPeriod]   = useState(7);
+  const [chartLoading, setChartLoading] = useState(false);
+
+  /* ─── Fetch main dashboard ─── */
   const fetchDashboardData = async () => {
     setIsLoading(true);
     const q = warehouseId ? `?warehouse_id=${warehouseId}` : '';
     try {
       const [statsRes, productsRes, expiringRes, activitiesRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/dashboard/stats${q}`),
-        fetch(`http://localhost:5000/api/products${q}`),
-        fetch(`http://localhost:5000/api/dashboard/low-stock${q}`),
-        fetch(`http://localhost:5000/api/dashboard/recent-activities${q}`),
+        fetch(`${API}/dashboard/stats${q}`),
+        fetch(`${API}/products${q}`),
+        fetch(`${API}/dashboard/low-stock${q}`),
+        fetch(`${API}/dashboard/recent-activities${q}`),
       ]);
-
       if (!statsRes.ok || !productsRes.ok || !expiringRes.ok || !activitiesRes.ok)
         throw new Error('Lỗi khi fetch dữ liệu từ server');
 
@@ -41,43 +227,55 @@ const DashboardScreen = () => {
       setProducts([...productsData].sort((a, b) => b.stock_count - a.stock_count).slice(0, 10));
       setExpiringItems(expiringData);
       setActivities(activitiesData);
-      setIsLoading(false);
     } catch (err) {
       setError(err.message);
+    } finally {
       setIsLoading(false);
     }
   };
 
-  // Re-fetch khi warehouseId thay đổi
-  useEffect(() => { fetchDashboardData(); }, [warehouseId]);
+  /* ─── Fetch chart ─── */
+  const fetchChartData = async (period, whId) => {
+    setChartLoading(true);
+    const params = new URLSearchParams({ days: period });
+    if (whId) params.set('warehouse_id', whId);
+    try {
+      const res = await fetch(`${API}/dashboard/chart?${params}`);
+      const data = await res.json();
+      setChartData(Array.isArray(data) ? data : []);
+    } catch {
+      setChartData([]);
+    } finally {
+      setChartLoading(false);
+    }
+  };
 
-  // Lắng nghe event đổi kho (fallback nếu context chưa kịp update)
+  useEffect(() => { fetchDashboardData(); }, [warehouseId]);
+  useEffect(() => { fetchChartData(chartPeriod, warehouseId); }, [warehouseId, chartPeriod]);
+
   useEffect(() => {
     window.addEventListener('warehouse:changed', fetchDashboardData);
     return () => window.removeEventListener('warehouse:changed', fetchDashboardData);
   }, [warehouseId]);
 
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
-  };
+  const formatCurrency = (value) =>
+    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return new Date(dateString).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
   const formatTime = (dateString) => {
     if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    return new Date(dateString).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
   };
 
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
         <div className="flex flex-col items-center">
-          <div className="w-8 h-8 border-4 border-[#1E56A0] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-4 border-[#1E56A0] border-t-transparent rounded-full animate-spin" />
           <p className="mt-4 text-slate-500">Đang tải dữ liệu...</p>
         </div>
       </div>
@@ -86,15 +284,13 @@ const DashboardScreen = () => {
 
   if (error) {
     return (
-      <div className="flex h-full items-center justify-center text-red-500 font-bold">
-        {error}
-      </div>
+      <div className="flex h-full items-center justify-center text-red-500 font-bold">{error}</div>
     );
   }
 
   return (
     <>
-      {/* 1. KPI Row: Thống kê nhanh */}
+      {/* 1. KPI Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="bg-white p-4 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)] border border-slate-100 flex items-center justify-between">
           <div>
@@ -143,39 +339,19 @@ const DashboardScreen = () => {
         </div>
       </div>
 
-      {/* 2. Middle Row: Biểu đồ và Hàng sắp hết hạn */}
+      {/* 2. Middle Row: Biểu đồ + Cảnh báo */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* Main Chart */}
+        {/* Flow Chart */}
         <div className="lg:col-span-2 bg-white p-5 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)] border border-slate-100 flex flex-col">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h4 className="font-bold text-slate-900 text-lg">Lưu lượng Nhập/Xuất</h4>
-              <p className="text-xs text-slate-500">Hoạt động kho trong 7 ngày qua</p>
-            </div>
-            <select className="text-xs bg-slate-50 border border-slate-200 rounded-md py-1 px-2 focus:ring-[#1E56A0] outline-none">
-              <option>7 Ngày qua</option>
-              <option>30 Ngày qua</option>
-            </select>
-          </div>
-          <div className="flex-1 min-h-[220px] relative flex items-end justify-between gap-2 pt-4">
-            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day) => (
-              <div key={day} className="flex flex-col items-center gap-1 w-full h-full justify-end group">
-                <div className="w-full flex justify-center gap-1 items-end h-[60%]">
-                  <div className={`w-4 bg-emerald-400 rounded-t opacity-80`} style={{ height: `${Math.floor(Math.random() * 60) + 20}%`}}></div>
-                  <div className={`w-4 bg-red-400 rounded-t opacity-80`} style={{ height: `${Math.floor(Math.random() * 40) + 10}%`}}></div>
-                </div>
-                <span className="text-[10px] text-slate-400 font-bold">{day}</span>
-              </div>
-            ))}
-            <div className="absolute inset-0 pt-16 pointer-events-none">
-              <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                <path d="M0,80 Q15,40 30,50 T60,20 T100,60" fill="none" stroke="#1E56A0" strokeWidth="1" opacity="0.3"></path>
-              </svg>
-            </div>
-          </div>
+          <FlowChart
+            data={chartData}
+            period={chartPeriod}
+            onPeriodChange={setChartPeriod}
+            loading={chartLoading}
+          />
         </div>
 
-        {/* Expiring Soon */}
+        {/* Expiring / Low Stock */}
         <div className="bg-white p-5 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)] border border-slate-100 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h4 className="font-bold text-slate-900">Sắp Hết Hạn / Tồn Kho Thấp</h4>
@@ -206,11 +382,13 @@ const DashboardScreen = () => {
               ))
             )}
           </div>
-          <button className="mt-4 w-full py-2 bg-slate-50 text-[#1E56A0] text-xs font-bold rounded-lg hover:bg-blue-50 transition-colors">Xem Tất Cả Cảnh Báo</button>
+          <button className="mt-4 w-full py-2 bg-slate-50 text-[#1E56A0] text-xs font-bold rounded-lg hover:bg-blue-50 transition-colors">
+            Xem Tất Cả Cảnh Báo
+          </button>
         </div>
       </div>
 
-      {/* 3. Bottom Row: Bảng tồn kho và Hoạt động gần đây */}
+      {/* 3. Bottom Row: Bảng tồn kho + Hoạt động */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Stocked Table */}
         <div className="bg-white p-5 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.02)] border border-slate-100">
@@ -237,7 +415,7 @@ const DashboardScreen = () => {
                     <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-2 px-3">
                         <div className="flex items-center gap-2">
-                          <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                          <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                           <span className="text-xs font-bold text-slate-800">{item.name}</span>
                         </div>
                       </td>
@@ -264,24 +442,18 @@ const DashboardScreen = () => {
               activities.map((act) => {
                 let badgeColor = 'bg-blue-500';
                 let activityText = 'Điều chỉnh';
-                if (act.type === 'IN') {
-                  badgeColor = 'bg-green-500';
-                  activityText = 'Nhập kho';
-                } else if (act.type === 'OUT') {
-                  badgeColor = 'bg-red-500';
-                  activityText = 'Xuất kho';
-                }
-
+                if (act.type === 'IN')  { badgeColor = 'bg-green-500'; activityText = 'Nhập kho'; }
+                if (act.type === 'OUT') { badgeColor = 'bg-red-500';   activityText = 'Xuất kho'; }
                 return (
                   <div key={act.id} className="flex items-start gap-3 relative pl-4 border-l-2 border-slate-100">
-                    <div className={`absolute -left-[5px] top-1 w-2 h-2 rounded-full ${badgeColor}`}></div>
+                    <div className={`absolute -left-[5px] top-1 w-2 h-2 rounded-full ${badgeColor}`} />
                     <div className="flex-1">
                       <div className="flex justify-between">
-                        <p className={`text-xs font-bold text-slate-800`}>{activityText}</p>
+                        <p className="text-xs font-bold text-slate-800">{activityText}</p>
                         <span className="text-[10px] text-slate-400">{formatDate(act.created_at)} {formatTime(act.created_at)}</span>
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1">
-                        Sản phẩm: <span className="font-bold">{act.product_name || act.sku}</span> <br/>
+                        Sản phẩm: <span className="font-bold">{act.product_name || act.sku}</span><br />
                         Số lượng: <span className="font-bold">{act.quantity > 0 ? `+${act.quantity}` : act.quantity}</span>
                       </p>
                       {act.note && <p className="text-[10px] text-slate-400 mt-0.5 whitespace-pre-wrap">Ghi chú: {act.note}</p>}
@@ -294,7 +466,7 @@ const DashboardScreen = () => {
         </div>
       </div>
 
-      {/* Floating Action Button */}
+      {/* FAB */}
       <div className="fixed bottom-6 right-6 z-50">
         <button className="w-14 h-14 bg-[#1E56A0] text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
           <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>add</span>

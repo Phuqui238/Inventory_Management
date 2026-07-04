@@ -1,0 +1,816 @@
+{
+  "info": {
+    "name": "Inventory Management System API",
+    "_postman_id": "ims-api-collection-v1",
+    "description": "Toàn bộ API endpoints cho hệ thống quản lý kho.\nBase URL: http://localhost:5000/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "3",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth / Users",
+      "item": [
+        {
+          "name": "Đăng nhập",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users/login", "host": ["{{base_url}}"], "path": ["users","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Lấy danh sách người dùng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/users", "host": ["{{base_url}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "Tạo tài khoản mới",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users", "host": ["{{base_url}}"], "path": ["users"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"nhanvien01\",\n  \"password\": \"123456\",\n  \"full_name\": \"Nhân Viên Test\",\n  \"email\": \"nv01@congty.com\",\n  \"role\": \"STAFF\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật thông tin / đổi mật khẩu",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users/3", "host": ["{{base_url}}"], "path": ["users","3"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Nguyễn Phú Quí Updated\",\n  \"currentPassword\": \"123456\",\n  \"newPassword\": \"newpass123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Đổi role",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users/5/role", "host": ["{{base_url}}"], "path": ["users","5","role"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Đổi trạng thái (active/inactive)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users/5/status", "host": ["{{base_url}}"], "path": ["users","5","status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Lấy permissions của user",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/users/3/permissions", "host": ["{{base_url}}"], "path": ["users","3","permissions"] }
+          }
+        },
+        {
+          "name": "Cập nhật permissions",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/users/5/permissions", "host": ["{{base_url}}"], "path": ["users","5","permissions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\n    { \"module\": \"PRODUCT\",  \"can_view\": 1, \"can_create\": 1, \"can_edit\": 1, \"can_delete\": 0 },\n    { \"module\": \"TRANSFER\", \"can_view\": 1, \"can_create\": 1, \"can_edit\": 0, \"can_delete\": 0 },\n    { \"module\": \"REPORT\",   \"can_view\": 1, \"can_create\": 0, \"can_edit\": 0, \"can_delete\": 0 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa tài khoản",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/users/5", "host": ["{{base_url}}"], "path": ["users","5"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏭 Kho hàng",
+      "item": [
+        {
+          "name": "Lấy danh sách kho",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/warehouses", "host": ["{{base_url}}"], "path": ["warehouses"] }
+          }
+        },
+        {
+          "name": "Thêm kho mới",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/warehouses", "host": ["{{base_url}}"], "path": ["warehouses"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WH-TEST01\",\n  \"name\": \"Kho Test\",\n  \"location\": \"456 Nguyễn Huệ, Q1, TP.HCM\",\n  \"manager_id\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật thông tin kho",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/warehouses/1", "host": ["{{base_url}}"], "path": ["warehouses","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kho Trung Tâm Quận 1 Updated\",\n  \"location\": \"123 Lê Lợi, Q1, TP.HCM\",\n  \"manager_id\": 1,\n  \"status\": \"Hoạt động\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Đổi trạng thái kho",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/warehouses/4/status", "host": ["{{base_url}}"], "path": ["warehouses","4","status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa kho",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/warehouses/4", "host": ["{{base_url}}"], "path": ["warehouses","4"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Sản phẩm",
+      "item": [
+        {
+          "name": "Lấy tất cả sản phẩm",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products", "host": ["{{base_url}}"], "path": ["products"] }
+          }
+        },
+        {
+          "name": "Lấy sản phẩm theo kho (tồn kho riêng)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/products?warehouse_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["products"],
+              "query": [{ "key": "warehouse_id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Lấy chi tiết sản phẩm",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/1", "host": ["{{base_url}}"], "path": ["products","1"] }
+          }
+        },
+        {
+          "name": "Thêm sản phẩm mới",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products", "host": ["{{base_url}}"], "path": ["products"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"TEST-001\",\n  \"name\": \"Sản phẩm test\",\n  \"category_id\": 1,\n  \"supplier_id\": 1,\n  \"price\": 500000,\n  \"stock_count\": 50,\n  \"min_stock_level\": 10,\n  \"expiry_date\": null,\n  \"image_url\": \"default-product.png\",\n  \"warehouse_id\": 1,\n  \"user_id\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật sản phẩm",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/1", "host": ["{{base_url}}"], "path": ["products","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"NET-CAT6-305\",\n  \"name\": \"Thùng Cáp mạng Dintek CAT6 305m\",\n  \"category_id\": 1,\n  \"supplier_id\": 1,\n  \"price\": 2750000,\n  \"stock_count\": 50,\n  \"min_stock_level\": 10,\n  \"expiry_date\": null,\n  \"image_url\": \"default-product.png\",\n  \"warehouse_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật tồn kho tại kho",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/products/1/stock", "host": ["{{base_url}}"], "path": ["products","1","stock"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock_count\": 55,\n  \"warehouse_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa sản phẩm",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/products/11", "host": ["{{base_url}}"], "path": ["products","11"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Danh mục",
+      "item": [
+        {
+          "name": "Lấy danh sách danh mục",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] }
+          }
+        },
+        {
+          "name": "Thêm danh mục",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Màn hình\",\n  \"description\": \"Monitor LED, IPS, 4K\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật danh mục",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/categories/1", "host": ["{{base_url}}"], "path": ["categories","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thiết bị mạng Updated\",\n  \"description\": \"Router, Switch, Cáp mạng, Đầu bấm, Patch panel\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa danh mục",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/categories/5", "host": ["{{base_url}}"], "path": ["categories","5"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Nhà cung cấp",
+      "item": [
+        {
+          "name": "Lấy danh sách NCC",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/suppliers", "host": ["{{base_url}}"], "path": ["suppliers"] }
+          }
+        },
+        {
+          "name": "Thêm nhà cung cấp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/suppliers", "host": ["{{base_url}}"], "path": ["suppliers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Công ty TNHH Tech Việt\",\n  \"contact_phone\": \"02838123456\",\n  \"email\": \"contact@techviet.vn\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật nhà cung cấp",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/suppliers/1", "host": ["{{base_url}}"], "path": ["suppliers","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Công ty CP Thiết bị mạng An Phát\",\n  \"contact_phone\": \"02839973322\",\n  \"email\": \"sales@anphat.vn\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa nhà cung cấp",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/suppliers/4", "host": ["{{base_url}}"], "path": ["suppliers","4"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📥 Giao dịch (Nhập/Xuất/Kiểm kê)",
+      "item": [
+        {
+          "name": "Lấy lịch sử giao dịch",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] }
+          }
+        },
+        {
+          "name": "Lấy giao dịch theo kho",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions?warehouse_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["transactions"],
+              "query": [{ "key": "warehouse_id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Lấy giao dịch theo loại",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions?type=IN",
+              "host": ["{{base_url}}"],
+              "path": ["transactions"],
+              "query": [{ "key": "type", "value": "IN" }]
+            }
+          }
+        },
+        {
+          "name": "Tạo phiếu NHẬP kho",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"IN\",\n  \"reference\": \"PN-TEST001\",\n  \"warehouse_id\": 1,\n  \"source_name\": \"Công ty CP Thiết bị mạng An Phát\",\n  \"user_id\": 3,\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 10 },\n    { \"product_id\": 2, \"quantity\": 50 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Tạo phiếu XUẤT kho",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"OUT\",\n  \"reference\": \"PX-TEST001\",\n  \"warehouse_id\": 1,\n  \"user_id\": 3,\n  \"items\": [\n    { \"product_id\": 7, \"quantity\": 5 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Tạo phiếu ĐIỀU CHỈNH tồn kho",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ADJUST\",\n  \"reference\": \"DC-TEST001\",\n  \"warehouse_id\": 1,\n  \"user_id\": 3,\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": -2, \"note\": \"Hao hụt kiểm kho\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Tạo phiếu KIỂM KÊ (AUDIT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"AUDIT\",\n  \"reference\": \"AUDIT_TEST001\",\n  \"warehouse_id\": 1,\n  \"user_id\": 3,\n  \"total_discrepancies\": 1,\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 48, \"diff\": -2, \"note\": \"Thực tế 48, hệ thống 50\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa giao dịch (theo reference)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/transactions/PN-TEST001", "host": ["{{base_url}}"], "path": ["transactions","PN-TEST001"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚚 Điều chuyển kho",
+      "item": [
+        {
+          "name": "Lấy danh sách phiếu điều chuyển",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/transfers", "host": ["{{base_url}}"], "path": ["transfers"] }
+          }
+        },
+        {
+          "name": "Tạo phiếu nháp (PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transfers", "host": ["{{base_url}}"], "path": ["transfers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transfer_code\": \"TRF-TEST001\",\n  \"from_warehouse_id\": 1,\n  \"to_warehouse_id\": 2,\n  \"created_by\": 3,\n  \"status\": \"PENDING\",\n  \"notes\": \"Phiếu test nháp\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 5 },\n    { \"product_id\": 7, \"quantity\": 10 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Tạo phiếu + bắt đầu luôn (IN_TRANSIT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transfers", "host": ["{{base_url}}"], "path": ["transfers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transfer_code\": \"TRF-TEST002\",\n  \"from_warehouse_id\": 1,\n  \"to_warehouse_id\": 3,\n  \"created_by\": 3,\n  \"status\": \"IN_TRANSIT\",\n  \"notes\": \"Điều chuyển ngay\",\n  \"items\": [\n    { \"product_id\": 2, \"quantity\": 5 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Bắt đầu điều chuyển (PENDING → IN_TRANSIT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transfers/6/status", "host": ["{{base_url}}"], "path": ["transfers","6","status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_TRANSIT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Hoàn tất nhận hàng (IN_TRANSIT → COMPLETED)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transfers/6/status", "host": ["{{base_url}}"], "path": ["transfers","6","status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy điều chuyển (IN_TRANSIT → CANCELLED)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transfers/6/status", "host": ["{{base_url}}"], "path": ["transfers","6","status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa phiếu điều chuyển",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/transfers/6", "host": ["{{base_url}}"], "path": ["transfers","6"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Thống kê tổng quan",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dashboard/stats", "host": ["{{base_url}}"], "path": ["dashboard","stats"] }
+          }
+        },
+        {
+          "name": "Thống kê theo kho",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats?warehouse_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard","stats"],
+              "query": [{ "key": "warehouse_id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Sản phẩm sắp hết hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dashboard/low-stock", "host": ["{{base_url}}"], "path": ["dashboard","low-stock"] }
+          }
+        },
+        {
+          "name": "Hoạt động gần đây",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dashboard/recent-activities", "host": ["{{base_url}}"], "path": ["dashboard","recent-activities"] }
+          }
+        },
+        {
+          "name": "Biểu đồ nhập/xuất 7 ngày",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dashboard/chart?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard","chart"],
+              "query": [{ "key": "days", "value": "7" }]
+            }
+          }
+        },
+        {
+          "name": "Biểu đồ nhập/xuất 30 ngày",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dashboard/chart?days=30",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard","chart"],
+              "query": [{ "key": "days", "value": "30" }]
+            }
+          }
+        },
+        {
+          "name": "Biểu đồ theo kho",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/dashboard/chart?days=7&warehouse_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard","chart"],
+              "query": [
+                { "key": "days", "value": "7" },
+                { "key": "warehouse_id", "value": "1" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📈 Báo cáo",
+      "item": [
+        {
+          "name": "Báo cáo nhập/xuất/tồn",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/reports?type=in_out_stock",
+              "host": ["{{base_url}}"],
+              "path": ["reports"],
+              "query": [{ "key": "type", "value": "in_out_stock" }]
+            }
+          }
+        },
+        {
+          "name": "Báo cáo nhập/xuất/tồn theo kho + kỳ",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/reports?type=in_out_stock&warehouse_id=1&start=2026-01-01&end=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["reports"],
+              "query": [
+                { "key": "type", "value": "in_out_stock" },
+                { "key": "warehouse_id", "value": "1" },
+                { "key": "start", "value": "2026-01-01" },
+                { "key": "end", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Báo cáo giá trị tồn kho",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/reports?type=inventory_value",
+              "host": ["{{base_url}}"],
+              "path": ["reports"],
+              "query": [{ "key": "type", "value": "inventory_value" }]
+            }
+          }
+        },
+        {
+          "name": "Báo cáo sắp hết hàng",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/reports?type=low_stock",
+              "host": ["{{base_url}}"],
+              "path": ["reports"],
+              "query": [{ "key": "type", "value": "low_stock" }]
+            }
+          }
+        },
+        {
+          "name": "Tóm tắt báo cáo",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/reports/summary", "host": ["{{base_url}}"], "path": ["reports","summary"] }
+          }
+        },
+        {
+          "name": "Tóm tắt theo kho",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/reports/summary?warehouse_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["reports","summary"],
+              "query": [{ "key": "warehouse_id", "value": "1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Thông báo",
+      "item": [
+        {
+          "name": "Lấy thông báo của user",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/notifications?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"],
+              "query": [{ "key": "user_id", "value": "{{user_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Đếm thông báo chưa đọc",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/notifications/unread-count?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["notifications","unread-count"],
+              "query": [{ "key": "user_id", "value": "{{user_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Đánh dấu 1 thông báo đã đọc",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{base_url}}/notifications/1/read", "host": ["{{base_url}}"], "path": ["notifications","1","read"] }
+          }
+        },
+        {
+          "name": "Đánh dấu tất cả đã đọc",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/notifications/mark-all-read?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["notifications","mark-all-read"],
+              "query": [{ "key": "user_id", "value": "{{user_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Tạo thông báo thủ công",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/notifications", "host": ["{{base_url}}"], "path": ["notifications"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 3,\n  \"title\": \"Thông báo test\",\n  \"message\": \"Đây là thông báo tạo thủ công qua API\",\n  \"type\": \"SYSTEM\",\n  \"reference\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa 1 thông báo",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/notifications/1", "host": ["{{base_url}}"], "path": ["notifications","1"] }
+          }
+        },
+        {
+          "name": "Xóa tất cả thông báo",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/notifications/clear-all?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["notifications","clear-all"],
+              "query": [{ "key": "user_id", "value": "{{user_id}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗂️ Nhật ký hệ thống",
+      "item": [
+        {
+          "name": "Lấy tất cả logs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/system-logs", "host": ["{{base_url}}"], "path": ["system-logs"] }
+          }
+        },
+        {
+          "name": "Lọc theo loại INBOUND",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/system-logs?type=INBOUND",
+              "host": ["{{base_url}}"],
+              "path": ["system-logs"],
+              "query": [{ "key": "type", "value": "INBOUND" }]
+            }
+          }
+        },
+        {
+          "name": "Lọc theo loại TRANSFER",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/system-logs?type=TRANSFER",
+              "host": ["{{base_url}}"],
+              "path": ["system-logs"],
+              "query": [{ "key": "type", "value": "TRANSFER" }]
+            }
+          }
+        },
+        {
+          "name": "Lọc theo khoảng ngày",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/system-logs?from=2026-06-01&to=2026-06-30",
+              "host": ["{{base_url}}"],
+              "path": ["system-logs"],
+              "query": [
+                { "key": "from", "value": "2026-06-01" },
+                { "key": "to",   "value": "2026-06-30" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tìm kiếm theo từ khóa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/system-logs?search=Kho Trung Tâm",
+              "host": ["{{base_url}}"],
+              "path": ["system-logs"],
+              "query": [{ "key": "search", "value": "Kho Trung Tâm" }]
+            }
+          }
+        },
+        {
+          "name": "Phân trang",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/system-logs?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["system-logs"],
+              "query": [
+                { "key": "page",  "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import WarehouseCard from '../components/settings/WarehouseCard';
 import SystemStats from '../components/settings/SystemStats';
 import GeneralSettings from '../components/settings/GeneralSettings';
 import RolesScreen from '../components/settings/RolesScreen';
+import SystemLogs from '../components/settings/SystemLogs';
 
 const API = 'http://localhost:5000/api';
 
@@ -371,13 +372,7 @@ const SettingsScreen = () => {
 
         {activeTab === 'roles' && <RolesScreen />}
 
-        {(activeTab === 'notifications' || activeTab === 'logs') && (
-          <div className="flex flex-col items-center justify-center flex-1 py-20 text-slate-400">
-            <span className="material-symbols-outlined text-5xl mb-4 opacity-30">construction</span>
-            <p className="font-bold text-slate-500">Tính năng đang phát triển</p>
-            <p className="text-sm mt-1">Mục này sẽ sớm được cập nhật</p>
-          </div>
-        )}
+        {activeTab === 'logs' && <SystemLogs />}
 
       </section>
     </div>
