@@ -159,7 +159,49 @@ const notifyTransferOrder = async (transferCode, fromWarehouse, toWarehouse, ite
     const title = 'Đơn vận chuyển mới';
     const message = `Đơn vận chuyển ${transferCode} từ ${fromWarehouse} → ${toWarehouse} với ${itemCount} mục được tạo`;
     const type = 'TRANSFER_ORDER';
-    
+
+    if (userId) {
+        await createNotification(userId, title, message, type, transferCode);
+    } else {
+        await broadcastNotification(title, message, type, transferCode);
+    }
+};
+
+/**
+ * Tạo thông báo khi bắt đầu điều chuyển (IN_TRANSIT) — tồn kho nguồn đã bị trừ
+ */
+const notifyTransferStarted = async (transferCode, fromWarehouse, toWarehouse, totalQty, userId = null) => {
+    const title = 'Bắt đầu vận chuyển';
+    const message = `Đơn ${transferCode}: ${totalQty} sản phẩm đã xuất khỏi ${fromWarehouse}, đang trên đường đến ${toWarehouse}`;
+    const type = 'TRANSFER';
+    if (userId) {
+        await createNotification(userId, title, message, type, transferCode);
+    } else {
+        await broadcastNotification(title, message, type, transferCode);
+    }
+};
+
+/**
+ * Tạo thông báo khi hoàn tất điều chuyển (COMPLETED) — tồn kho đích đã được cộng
+ */
+const notifyTransferCompleted = async (transferCode, fromWarehouse, toWarehouse, totalQty, userId = null) => {
+    const title = 'Hàng đã đến kho đích';
+    const message = `Đơn ${transferCode}: ${totalQty} sản phẩm từ ${fromWarehouse} đã nhận tại ${toWarehouse} và được cập nhật vào tồn kho`;
+    const type = 'TRANSFER';
+    if (userId) {
+        await createNotification(userId, title, message, type, transferCode);
+    } else {
+        await broadcastNotification(title, message, type, transferCode);
+    }
+};
+
+/**
+ * Tạo thông báo khi hủy điều chuyển — tồn kho nguồn đã được hoàn lại
+ */
+const notifyTransferCancelled = async (transferCode, fromWarehouse, totalQty, userId = null) => {
+    const title = 'Điều chuyển bị hủy';
+    const message = `Đơn ${transferCode} đã hủy. ${totalQty} sản phẩm đã được hoàn lại tồn kho tại ${fromWarehouse}`;
+    const type = 'TRANSFER';
     if (userId) {
         await createNotification(userId, title, message, type, transferCode);
     } else {
@@ -178,5 +220,8 @@ module.exports = {
     notifyOutbound,
     notifyAdjustment,
     notifyProductCreated,
-    notifyTransferOrder
+    notifyTransferOrder,
+    notifyTransferStarted,
+    notifyTransferCompleted,
+    notifyTransferCancelled,
 };

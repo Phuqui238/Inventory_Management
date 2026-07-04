@@ -4,7 +4,6 @@ const menuItems = [
   { id: 'general',       label: 'Tổng quan',        icon: 'settings_suggest' },
   { id: 'warehouse',     label: 'Kho & Khu vực',    icon: 'domain' },
   { id: 'roles',         label: 'Phân quyền',        icon: 'group' },
-  { id: 'notifications', label: 'Thông báo',         icon: 'notifications_active' },
   { id: 'logs',          label: 'Nhật ký hệ thống', icon: 'history_edu' },
 ];
 
